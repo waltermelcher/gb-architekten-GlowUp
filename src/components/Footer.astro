@@ -11,7 +11,7 @@ const year = new Date().getFullYear();
       <p class="eyebrow">Kontakt</p>
       <a href={url('/kontakt/')} class="cta-link" data-cursor="Schreiben">
         <span class="serif">Lassen Sie uns</span>
-        <span class="serif italic">gemeinsam planen.</span>
+        <span class="serif accent">gemeinsam planen.</span>
         <Arrow dir="up-right" class="cta-arrow" />
       </a>
     </div>
@@ -53,8 +53,8 @@ const year = new Date().getFullYear();
   .footer .eyebrow { color: var(--stone-2); margin-bottom: 1rem; }
   .cta { padding-bottom: clamp(4rem, 9vw, 8rem); border-bottom: 1px solid rgb(255 255 255 / 0.12); }
   .cta-link { display: inline-flex; flex-wrap: wrap; align-items: flex-end; column-gap: 0.25em; font-size: var(--fs-3xl); line-height: 0.95; letter-spacing: -0.02em; }
-  .cta-link .italic { color: var(--stone-2); transition: color 0.6s var(--ease-out); }
-  .cta-link:hover .italic { color: var(--paper); }
+  .cta-link .accent { color: var(--stone-2); transition: color 0.6s var(--ease-out); }
+  .cta-link:hover .accent { color: var(--paper); }
   .cta-link :global(.cta-arrow) { width: 0.6em; height: 0.6em; margin-left: 0.2em; margin-bottom: 0.12em; transition: transform 0.8s var(--ease-out); }
   .cta-link:hover :global(.cta-arrow) { transform: rotate(0deg) !important; }
 

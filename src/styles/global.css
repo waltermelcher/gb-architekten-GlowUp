@@ -1,5 +1,4 @@
 @import '@fontsource/instrument-serif/400.css';
-@import '@fontsource/instrument-serif/400-italic.css';
 @import '@fontsource-variable/inter-tight';
 
 /* ───────────────────────── Tokens ───────────────────────── */
@@ -74,7 +73,8 @@ body::after {
 
 /* ───────────────────────── Type ───────────────────────── */
 .serif { font-family: var(--serif); font-weight: 400; letter-spacing: -0.01em; }
-.italic { font-style: italic; }
+.accent { color: var(--stone); }
+em, i { font-style: normal; }
 h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1; letter-spacing: -0.015em; }
 .eyebrow {
   font-family: var(--sans);
@@ -167,7 +167,7 @@ a:hover .media--zoom img { transform: scale(1.04); }
 .js [data-reveal='clip'].in img { transform: scale(1); }
 
 /* Split lines */
-.line-mask { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.line-mask { display: block; overflow: hidden; padding-bottom: 0.2em; margin-bottom: -0.2em; }
 .line-mask > span { display: block; }
 .js [data-split] .line-mask > span {
   transform: translate3d(0, 105%, 0);
