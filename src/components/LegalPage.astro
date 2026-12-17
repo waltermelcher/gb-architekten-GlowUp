@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+interface Props { title: string; eyebrow: string; sections: { h: string; p: string[] }[] }
+const { title, eyebrow, sections } = Astro.props;
+---
+<Base title={title} description={`${title} – G & B Architekten, Sindelfingen.`}>
+  <article class="wrap legal">
+    <header class="l-head">
+      <p class="eyebrow" data-reveal>{eyebrow}</p>
+      <h1 class="l-title" data-split>{title}</h1>
+      <p class="l-note" data-reveal>Platzhaltertext — wird vor dem Livegang durch die rechtsgültigen Inhalte ersetzt.</p>
+    </header>
+    <div class="l-body">
+      <nav class="l-toc" aria-label="Inhalt">
+        <p class="eyebrow">Inhalt</p>
+        <ol>{sections.map((s, i) => <li><a class="ulink" href={`#s${i + 1}`}><span class="num">{String(i + 1).padStart(2, '0')}</span> {s.h}</a></li>)}</ol>
+      </nav>
+      <div class="l-content">
+        {sections.map((s, i) => (
+          <section id={`s${i + 1}`} data-reveal>
+            <h2><span class="num">{String(i + 1).padStart(2, '0')}</span>{s.h}</h2>
+            {s.p.map((t) => <p set:html={t} />)}
+          </section>
+        ))}
+      </div>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .legal { padding-top: calc(var(--header-h) + clamp(4rem, 10vw, 9rem)); padding-bottom: clamp(5rem, 10vw, 9rem); }
+  .l-title { font-size: var(--fs-3xl); line-height: 0.92; letter-spacing: -0.035em; margin-top: 1.2rem; }
+  .l-note { margin-top: 2rem; display: inline-block; font-size: 0.78rem; letter-spacing: 0.04em; padding: 0.55rem 1rem; border: 1px dashed var(--line-strong); border-radius: 999px; color: var(--stone); }
+  .l-body { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter); margin-top: clamp(3rem, 7vw, 6rem); padding-top: 2rem; border-top: 1px solid var(--line); }
+  .l-toc { grid-column: 1 / span 3; position: sticky; top: calc(var(--header-h) + 1.5rem); align-self: start; font-size: var(--fs-sm); }
+  .l-toc ol { display: grid; gap: 0.5rem; margin-top: 1rem; }
+  .l-toc .num { color: var(--stone); margin-right: 0.4rem; font-size: 0.72rem; }
+  .l-content { grid-column: 5 / span 7; display: grid; gap: clamp(2.5rem, 5vw, 4rem); }
+  .l-content h2 { font-size: var(--fs-xl); line-height: 1.1; margin-bottom: 1.2rem; display: flex; gap: 1rem; align-items: baseline; }
+  .l-content h2 .num { font-family: var(--sans); font-size: 0.75rem; color: var(--stone); }
+  .l-content p { color: var(--ink-2); max-width: 68ch; }
+  .l-content p + p { margin-top: 1rem; }
+  @media (max-width: 860px) { .l-toc { display: none; } .l-content { grid-column: 1 / -1; } }
+</style>

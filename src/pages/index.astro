@@ -1,0 +1,333 @@
+---
+import Base from '../layouts/Base.astro';
+import Img from '../components/Img.astro';
+import Arrow from '../components/Arrow.astro';
+import { projects, getProject, categoryLabel } from '../data/projects';
+import { profile, statement, partners, jobs } from '../data/office';
+import { coverFor, imagesFor } from '../lib/images';
+import { url } from '../lib/site';
+
+// Hero: dieselben fünf Projekte wie im Slider der Originalseite – in voller Auflösung
+const heroSlides = [
+  { p: getProject('kesslerstrasse-boeblingen'), img: coverFor('kesslerstrasse-boeblingen') },
+  { p: getProject('althengstett'), img: coverFor('althengstett') },
+  { p: getProject('sindelfingen-bahnhofstrasse'), img: imagesFor('sindelfingen-bahnhofstrasse')[0] },
+  { p: getProject('maichingen-pfadstrasse'), img: coverFor('maichingen-pfadstrasse') },
+  { p: getProject('calw-heumaden'), img: imagesFor('calw-heumaden')[1] },
+];
+
+const featured = projects.filter((p) => p.featured).slice(0, 6);
+const layout = ['f-a', 'f-b', 'f-c', 'f-d', 'f-e', 'f-f'];
+
+const counts = {
+  wohnungsbau: projects.filter((p) => p.category === 'wohnungsbau').length,
+  bestand: projects.filter((p) => p.category === 'bestand').length,
+  oeffentlich: projects.filter((p) => p.category === 'oeffentlich').length,
+};
+const fields = [
+  { key: 'wohnungsbau', text: 'Vom privaten Einfamilienhaus über Geschosswohnungsbauten bis hin zu großen Wohnanlagen für Investoren und Bauträger.', img: coverFor('metzingen') },
+  { key: 'bestand', text: 'Der Umgang und das Einfügen in gewachsene und gegebene Strukturen – z.B. im Bereich der Innenentwicklung.', img: coverFor('rosenbergstrasse-stuttgart') },
+  { key: 'oeffentlich', text: 'Kleine Aussegnungshalle, Burghaldenfriedhof Sindelfingen – Bauherr: Stadt Sindelfingen.', img: coverFor('aussegnungshalle-sindelfingen') },
+] as const;
+const band = imagesFor('kesslerstrasse-boeblingen')[1];
+---
+<Base overlayHeader>
+  <!-- ═════════════ HERO ═════════════ -->
+  <section class="hero" data-hero aria-label="Ausgewählte Projekte">
+    <div class="hero-media">
+      {heroSlides.map((s, i) => (
+        <div class:list={['slide', { 'is-active': i === 0 }]} data-slide>
+          <Img src={s.img} alt={`${s.p.title}, ${s.p.address}`} priority={i === 0} sizes="(orientation: portrait) 180vh, 100vw" />
+        </div>
+      ))}
+      <div class="hero-shade" aria-hidden="true"></div>
+    </div>
+
+    <div class="wrap hero-content">
+      <p class="eyebrow hero-eyebrow" data-reveal style="--d:.1s">Architekten PartGmbB · Sindelfingen · seit 1990</p>
+      <h1 class="hero-title" data-split style="--d:.15s">Gerhardt<br /><em>&amp; Ballreich</em></h1>
+
+      <div class="hero-foot" data-reveal style="--d:.6s">
+        <p class="hero-sub">Wohnungsbau · Bauen im Bestand · Öffentliche Gebäude</p>
+        <div class="hero-captions">
+          {heroSlides.map((s, i) => (
+            <a href={url(`/projekte/${s.p.slug}/`)} class:list={['caption', { 'is-active': i === 0 }]} data-caption>
+              <span class="cap-title">{s.p.short}</span>
+              <span class="cap-meta">{s.p.place} — {s.p.year}</span>
+            </a>
+          ))}
+        </div>
+        <div class="hero-ctrl">
+          <span class="num hero-count"><span data-idx>01</span> / 0{heroSlides.length}</span>
+          <span class="hero-track"><span class="hero-bar" data-progress></span></span>
+          <button aria-label="Vorheriges Projekt" data-prev><Arrow dir="left" /></button>
+          <button aria-label="Nächstes Projekt" data-next><Arrow /></button>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-hint" aria-hidden="true"><span>Scroll</span><i></i></div>
+  </section>
+
+  <!-- ═════════════ STATEMENT ═════════════ -->
+  <section class="section statement wrap">
+    <div class="grid">
+      <div class="st-side">
+        <p class="eyebrow" data-reveal>Büroprofil</p>
+        <p class="st-num serif" data-reveal style="--d:.1s">G&amp;B</p>
+      </div>
+      <p class="st-text serif" data-scrub>{statement}</p>
+    </div>
+    <div class="grid st-cols">
+      <p class="st-p" data-reveal>{profile[0]}</p>
+      <p class="st-p" data-reveal style="--d:.1s">{profile[2]}</p>
+      <div class="st-link" data-reveal style="--d:.2s">
+        <a href={url('/buero/')} class="btn">Mehr über das Büro <Arrow /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════ FACTS ═════════════ -->
+  <section class="facts wrap" aria-label="Kennzahlen">
+    <ul class="facts-list">
+      <li data-reveal><span class="fact-n serif num" data-count="1990" data-from="1950">1990</span><span class="fact-l">Firmensitz in Sindelfingen</span></li>
+      <li data-reveal style="--d:.08s"><span class="fact-n serif num">8–<span data-count="10">10</span></span><span class="fact-l">Mitarbeiter bearbeiten die Projekte</span></li>
+      <li data-reveal style="--d:.16s"><span class="fact-n serif num">1–<span data-count="9">9</span></span><span class="fact-l">Leistungsphasen aus einer Hand</span></li>
+      <li data-reveal style="--d:.24s"><span class="fact-n serif num" data-count={projects.length}>{projects.length}</span><span class="fact-l">Projekte im Portfolio</span></li>
+    </ul>
+  </section>
+
+  <!-- ═════════════ SELECTED WORK ═════════════ -->
+  <section class="section work wrap" aria-labelledby="work-title">
+    <header class="work-head">
+      <p class="eyebrow" data-reveal>Ausgewählte Projekte</p>
+      <h2 id="work-title" class="work-title" data-split>Wohnungsbau<br /><em>mit Haltung.</em></h2>
+      <a href={url('/projekte/')} class="btn" data-reveal>Alle {projects.length} Projekte <Arrow /></a>
+    </header>
+
+    <div class="work-grid">
+      {featured.map((p, i) => (
+        <a href={url(`/projekte/${p.slug}/`)} class:list={['work-card', layout[i]]} data-cursor="Ansehen">
+          <div class="media media--zoom work-media" data-reveal="clip" transition:name={`img-${p.slug}`}>
+            <Img src={coverFor(p.slug)} alt={p.title} sizes="(max-width: 860px) 100vw, 60vw" />
+          </div>
+          <div class="work-meta" data-reveal>
+            <span class="num work-idx">{String(i + 1).padStart(2, '0')}</span>
+            <span class="work-name">{p.short}</span>
+            <span class="work-place">{p.place}, {p.year}</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- ═════════════ BAND ═════════════ -->
+  <section class="band" aria-label="Leistungsphasen">
+    <div class="band-media media">
+      <div class="band-img" data-parallax="0.14"><Img src={band} alt="Geschosswohnungsbau Kesslerstraße, Böblingen – Balkone" sizes="(orientation: portrait) 150vh, 100vw" /></div>
+    </div>
+    <div class="wrap band-content">
+      <p class="eyebrow band-eyebrow" data-reveal>Leistungsphasen 1–9</p>
+      <p class="band-quote serif" data-split>Qualität und Sorgfalt<br /><em>in allen Planungs- und</em><br /><em>Ausführungsbereichen.</em></p>
+      <p class="band-text" data-reveal style="--d:.3s">{profile[3]}</p>
+    </div>
+  </section>
+
+  <!-- ═════════════ FIELDS ═════════════ -->
+  <section class="section fields wrap" aria-labelledby="fields-title">
+    <div class="grid">
+      <div class="fields-side">
+        <p class="eyebrow" data-reveal>Schwerpunkte</p>
+        <h2 id="fields-title" class="fields-title" data-split>Drei<br /><em>Disziplinen.</em></h2>
+      </div>
+      <ol class="fields-list">
+        {fields.map((f, i) => (
+          <li data-reveal style={`--d:${i * 0.08}s`}>
+            <a href={url(`/projekte/#${f.key}`)} class="field" data-cursor="Projekte">
+              <span class="num field-i">0{i + 1}</span>
+              <span class="field-name serif">{categoryLabel[f.key]}</span>
+              <span class="field-text">{f.text}</span>
+              <span class="num field-c">{String(counts[f.key]).padStart(2, '0')}</span>
+              <span class="field-thumb media"><Img src={f.img} alt="" sizes="240px" widths={[320, 480]} /></span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- ═════════════ PARTNERS ═════════════ -->
+  <section class="section partners" aria-labelledby="partners-title">
+    <div class="wrap">
+      <div class="grid">
+        <p class="eyebrow p-eyebrow" data-reveal>Büroleitung</p>
+        <h2 id="partners-title" class="sr-only">Partner</h2>
+        <div class="p-list">
+          {partners.map((p, i) => (
+            <a href={url('/buero/#partner')} class="partner" data-reveal style={`--d:${i * 0.1}s`}>
+              <span class="p-title">{p.title}</span>
+              <span class="p-name serif">{p.name}</span>
+              <span class="p-role">{p.role} · Geschäftsführende{i === 0 ? ' Gesellschafterin' : 'r Gesellschafter'}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+      <p class="p-text" data-reveal>{profile[1]}</p>
+    </div>
+  </section>
+
+  <!-- ═════════════ JOBS ═════════════ -->
+  <section class="jobs-teaser wrap" aria-labelledby="jobs-title">
+    <a href={url('/buero/#jobs')} class="jobs-card" data-reveal data-cursor="Jobs">
+      <span class="eyebrow">Karriere</span>
+      <span class="jobs-intro">{jobs.intro}</span>
+      <span id="jobs-title" class="jobs-pos serif">{jobs.positions[0]}</span>
+      <span class="jobs-go"><Arrow /></span>
+    </a>
+  </section>
+</Base>
+
+<style>
+  /* HERO */
+  .hero { position: relative; height: 100svh; min-height: 640px; color: #fff; overflow: hidden; background: var(--ink); }
+  .hero-media, .slide { position: absolute; inset: 0; }
+  .slide { opacity: 0; transition: opacity 1.6s var(--ease-in-out); }
+  .slide :global(img) { width: 100%; height: 100%; object-fit: cover; transform: scale(1.12); transition: transform 8s linear; }
+  .slide.is-active { opacity: 1; z-index: 1; }
+  .slide.is-active :global(img) { transform: scale(1.02); }
+  .slide.is-leaving { opacity: 0; z-index: 0; }
+  .hero-shade { position: absolute; inset: 0; z-index: 2; background: linear-gradient(180deg, rgb(15 17 19 / 0.45) 0%, rgb(15 17 19 / 0) 28%, rgb(15 17 19 / 0.1) 50%, rgb(15 17 19 / 0.72) 100%); }
+  .hero-content { position: relative; z-index: 3; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: clamp(1.6rem, 4vw, 3rem); }
+  .hero-eyebrow { color: rgb(255 255 255 / 0.75); margin-bottom: 1.2rem; }
+  .hero-title { font-size: var(--fs-hero); line-height: 0.86; letter-spacing: -0.035em; margin-left: -0.04em; }
+  .hero-title :global(em) { font-style: italic; color: rgb(255 255 255 / 0.82); padding-left: 0.9em; }
+  .hero-foot { margin-top: clamp(2rem, 5vw, 4rem); padding-top: 1.4rem; border-top: 1px solid rgb(255 255 255 / 0.28); display: grid; grid-template-columns: 1fr 1fr auto; gap: 1.5rem; align-items: center; font-size: var(--fs-sm); }
+  .hero-sub { color: rgb(255 255 255 / 0.8); letter-spacing: 0.02em; }
+  .hero-captions { position: relative; height: 2.8em; }
+  .caption { position: absolute; inset: 0; display: flex; flex-direction: column; opacity: 0; transform: translateY(0.8rem); transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out); pointer-events: none; }
+  .caption.is-active { opacity: 1; transform: none; pointer-events: auto; transition-delay: 0.4s; }
+  .cap-title { font-weight: 500; }
+  .cap-meta { color: rgb(255 255 255 / 0.65); }
+  .hero-ctrl { display: flex; align-items: center; gap: 1.1rem; }
+  .hero-count { font-size: 0.75rem; letter-spacing: 0.1em; min-width: 4.5em; }
+  .hero-track { width: clamp(60px, 9vw, 140px); height: 1px; background: rgb(255 255 255 / 0.3); overflow: hidden; }
+  .hero-bar { display: block; height: 100%; background: #fff; transform-origin: left; transform: scaleX(0); }
+  .hero-ctrl button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgb(255 255 255 / 0.35); display: grid; place-items: center; transition: background 0.4s, color 0.4s; }
+  .hero-ctrl button:hover { background: #fff; color: var(--ink); }
+  .hero-ctrl :global(.arrow) { width: 16px; height: 16px; }
+  .scroll-hint { position: absolute; z-index: 3; right: var(--gutter); top: 50%; display: flex; flex-direction: column; align-items: center; gap: 0.8rem; font-size: 0.65rem; letter-spacing: 0.24em; text-transform: uppercase; writing-mode: vertical-rl; color: rgb(255 255 255 / 0.7); }
+  .scroll-hint i { width: 1px; height: 60px; background: linear-gradient(rgb(255 255 255 / 0.8), transparent); animation: hint 2.4s var(--ease-in-out) infinite; transform-origin: top; }
+  @keyframes hint { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+
+  /* STATEMENT */
+  .statement .grid { align-items: start; }
+  .st-side { grid-column: 1 / span 3; display: grid; gap: 1rem; }
+  .st-num { font-size: clamp(3rem, 6vw, 5.5rem); line-height: 1; color: var(--stone); font-style: italic; }
+  .st-text { grid-column: 4 / -1; font-size: var(--fs-2xl); line-height: 1.08; letter-spacing: -0.018em; }
+  .st-cols { margin-top: clamp(3.5rem, 7vw, 6rem); }
+  .st-p { grid-column: span 4; color: var(--ink-2); max-width: 42ch; }
+  .st-p:first-child { grid-column: 4 / span 4; }
+  .st-link { grid-column: span 4; display: flex; align-items: flex-end; justify-content: flex-end; }
+
+  /* FACTS */
+  .facts-list { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .facts-list li { padding: clamp(1.8rem, 3.5vw, 3rem) 1.4rem; display: grid; gap: 0.6rem; border-left: 1px solid var(--line); }
+  .facts-list li:first-child { border-left: 0; padding-left: 0; }
+  .fact-n { font-size: clamp(3rem, 2rem + 4vw, 6.5rem); line-height: 0.9; letter-spacing: -0.03em; }
+  .fact-l { font-size: var(--fs-sm); color: var(--stone); max-width: 18ch; }
+
+  /* WORK */
+  .work-head { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter); align-items: end; margin-bottom: clamp(3.5rem, 8vw, 7rem); }
+  .work-head .eyebrow { grid-column: 1 / span 3; align-self: start; padding-top: 1rem; }
+  .work-title { grid-column: 4 / span 6; font-size: var(--fs-3xl); line-height: 0.92; letter-spacing: -0.03em; }
+  .work-title :global(em), .fields-title :global(em), .band-quote :global(em) { color: var(--stone); }
+  .work-head .btn { grid-column: 10 / -1; justify-self: end; }
+  .work-grid { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter); row-gap: clamp(4rem, 9vw, 9rem); }
+  .work-card { display: block; }
+  .work-media { aspect-ratio: 4 / 3; }
+  .f-a { grid-column: 1 / span 7; }
+  .f-b { grid-column: 9 / span 4; margin-top: 30%; }
+  .f-b .work-media, .f-c .work-media { aspect-ratio: 4 / 5; }
+  .f-c { grid-column: 2 / span 4; }
+  .f-d { grid-column: 7 / span 6; margin-top: 18%; }
+  .f-d .work-media { aspect-ratio: 3 / 2; }
+  .f-e { grid-column: 1 / span 6; }
+  .f-e .work-media { aspect-ratio: 3 / 2; }
+  .f-f { grid-column: 8 / span 5; margin-top: 24%; }
+  .f-f .work-media { aspect-ratio: 4 / 5; }
+  .work-meta { display: grid; grid-template-columns: 3rem 1fr auto; gap: 1rem; padding-top: 1.1rem; font-size: var(--fs-sm); border-bottom: 1px solid var(--line); padding-bottom: 1rem; }
+  .work-idx { color: var(--stone); }
+  .work-name { font-weight: 500; }
+  .work-place { color: var(--stone); }
+
+  /* BAND */
+  .band { position: relative; height: clamp(560px, 110vh, 1100px); color: #fff; overflow: hidden; margin-top: clamp(4rem, 8vw, 8rem); }
+  .band-media { position: absolute; inset: 0; background: var(--ink); }
+  .band-img { position: absolute; inset: -12% 0; }
+  .band-img :global(img) { width: 100%; height: 100%; object-fit: cover; filter: grayscale(0.2) brightness(0.72); }
+  .band-content { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: center; }
+  .band-eyebrow { color: rgb(255 255 255 / 0.7); margin-bottom: 1.6rem; }
+  .band-quote { font-size: var(--fs-3xl); line-height: 0.95; letter-spacing: -0.03em; }
+  .band-quote :global(em) { color: rgb(255 255 255 / 0.72) !important; }
+  .band-text { margin-top: 2.5rem; max-width: 46ch; color: rgb(255 255 255 / 0.85); margin-left: auto; font-size: var(--fs-lg); }
+
+  /* FIELDS */
+  .fields-side { grid-column: 1 / span 4; }
+  .fields-title { font-size: var(--fs-2xl); line-height: 0.95; margin-top: 1.2rem; }
+  .fields-list { grid-column: 5 / -1; border-top: 1px solid var(--line); }
+  .field { display: grid; grid-template-columns: 3rem minmax(0, 1.1fr) minmax(0, 1fr) 3rem; gap: 1.5rem; align-items: center; padding-block: clamp(1.6rem, 3vw, 2.6rem); border-bottom: 1px solid var(--line); position: relative; }
+  .field-i, .field-c { font-size: 0.75rem; color: var(--stone); }
+  .field-c { text-align: right; }
+  .field-name { font-size: var(--fs-xl); line-height: 1.05; transition: transform 0.7s var(--ease-out); }
+  .field-text { font-size: var(--fs-sm); color: var(--ink-2); }
+  .field-thumb { position: absolute; right: 4.5rem; top: 50%; width: 200px; aspect-ratio: 4/3; transform: translateY(-50%) scale(0.85) rotate(-2deg); opacity: 0; pointer-events: none; transition: opacity 0.5s var(--ease-out), transform 0.7s var(--ease-out); z-index: 2; }
+  .field-thumb :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .field:hover .field-name { transform: translateX(0.6rem); }
+  @media (hover: hover) { .field:hover .field-thumb { opacity: 1; transform: translateY(-50%) scale(1) rotate(0); } }
+
+  /* PARTNERS */
+  .partners { background: var(--paper-2); }
+  .p-eyebrow { grid-column: 1 / span 3; padding-top: 1rem; }
+  .p-list { grid-column: 4 / -1; display: grid; }
+  .partner { display: grid; gap: 0.4rem; padding-block: 2rem; border-bottom: 1px solid var(--line); }
+  .partner:first-child { padding-top: 0; }
+  .p-title { font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--stone); }
+  .p-name { font-size: var(--fs-3xl); line-height: 0.95; letter-spacing: -0.03em; transition: color 0.5s; }
+  .partner:hover .p-name { color: var(--stone); }
+  .p-role { font-size: var(--fs-sm); color: var(--ink-2); }
+  .p-text { margin-top: 3rem; margin-left: calc((100% + var(--gutter)) / 12 * 3); max-width: 52ch; color: var(--ink-2); }
+
+  /* JOBS */
+  .jobs-teaser { padding-block: clamp(4rem, 9vw, 8rem); }
+  .jobs-card { display: grid; grid-template-columns: 1fr auto; gap: 0.8rem 2rem; align-items: end; padding: clamp(2rem, 5vw, 4rem); border: 1px solid var(--line-strong); border-radius: 4px; transition: background 0.6s var(--ease-out), color 0.6s var(--ease-out); }
+  .jobs-card:hover { background: var(--ink); color: var(--paper); }
+  .jobs-card .eyebrow { grid-column: 1 / -1; }
+  .jobs-intro { grid-column: 1; color: inherit; opacity: 0.75; }
+  .jobs-pos { grid-column: 1; font-size: var(--fs-2xl); line-height: 1; }
+  .jobs-go { grid-column: 2; grid-row: 2 / span 2; width: clamp(64px, 8vw, 110px); aspect-ratio: 1; border-radius: 50%; border: 1px solid currentColor; display: grid; place-items: center; transition: transform 0.8s var(--ease-out); }
+  .jobs-card:hover .jobs-go { transform: rotate(-45deg); }
+  .jobs-go :global(.arrow) { width: 40%; height: 40%; }
+
+  @media (max-width: 860px) {
+    .hero-foot { grid-template-columns: 1fr; }
+    .hero-sub { display: none; }
+    .scroll-hint { display: none; }
+    .hero-title :global(em) { padding-left: 0.4em; }
+    .st-side, .st-text, .st-p, .st-p:first-child, .st-link { grid-column: 1 / -1; }
+    .st-side { margin-bottom: 2rem; grid-template-columns: auto auto; justify-content: space-between; align-items: end; }
+    .st-p { margin-bottom: 1.4rem; }
+    .st-link { justify-content: flex-start; margin-top: 1rem; }
+    .facts-list { grid-template-columns: 1fr 1fr; }
+    .facts-list li:nth-child(3) { border-left: 0; padding-left: 0; }
+    .facts-list li:nth-child(n + 3) { border-top: 1px solid var(--line); }
+    .work-head > * { grid-column: 1 / -1 !important; justify-self: start !important; margin-bottom: 1.5rem; }
+    .work-grid > * { grid-column: 1 / -1 !important; margin-top: 0 !important; }
+    .fields-side, .fields-list, .p-eyebrow, .p-list { grid-column: 1 / -1; }
+    .fields-list { margin-top: 2.5rem; }
+    .field { grid-template-columns: 2rem 1fr 2rem; }
+    .field-text { grid-column: 2; }
+    .field-c { grid-row: 1; grid-column: 3; }
+    .field-thumb { display: none; }
+    .p-eyebrow { margin-bottom: 2rem; }
+    .p-text { margin-left: 0; }
+  }
+</style>

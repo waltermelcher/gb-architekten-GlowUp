@@ -1,0 +1,17 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+const L = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet. Duis mollis, est non commodo luctus, nisi erat porttitor ligula, eget lacinia odio sem nec elit. Vestibulum id ligula porta felis euismod semper.';
+const S = 'Cras mattis consectetur purus sit amet fermentum. Aenean lacinia bibendum nulla sed consectetur. Maecenas faucibus mollis interdum.';
+const sections = [
+  { h: 'Datenschutz auf einen Blick', p: [L, S] },
+  { h: 'Verantwortliche Stelle', p: ['Musterfirma Architekten PartGmbB<br />Musterstraße 1<br />12345 Musterstadt<br />E-Mail: datenschutz@example.com', S] },
+  { h: 'Hosting', p: [L] },
+  { h: 'Server-Log-Dateien', p: [L, S] },
+  { h: 'Cookies und lokale Speicherung', p: [L] },
+  { h: 'Externe Links und Social Media', p: [L, S] },
+  { h: 'Ihre Rechte', p: [L, L] },
+  { h: 'Beschwerderecht bei der Aufsichtsbehörde', p: [S] },
+  { h: 'Aktualität dieser Datenschutzerklärung', p: ['Stand: Platzhalter. ' + S] },
+];
+---
+<LegalPage title="Datenschutzerklärung" eyebrow="Rechtliches" sections={sections} />

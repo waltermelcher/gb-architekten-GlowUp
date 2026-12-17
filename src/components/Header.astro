@@ -1,0 +1,147 @@
+---
+import LogoMark from './LogoMark.astro';
+import { url } from '../lib/site';
+import { office } from '../data/office';
+
+interface Props { overlay?: boolean }
+const { overlay = false } = Astro.props;
+const path = Astro.url.pathname;
+const nav = [
+  { href: url('/projekte/'), label: 'Projekte', match: '/projekte' },
+  { href: url('/buero/'), label: 'Büro', match: '/buero' },
+  { href: url('/kontakt/'), label: 'Kontakt', match: '/kontakt' },
+];
+const isActive = (m: string) => path.includes(m);
+---
+<header class:list={['site-header', { 'is-overlay': overlay }]} data-header transition:name="header">
+  <div class="wrap bar">
+    <a href={url('/')} class="brand" aria-label="G&B Architekten – Startseite">
+      <LogoMark class="brand-mark" />
+      <span class="brand-word">G&amp;B Architekten</span>
+    </a>
+
+    <nav class="nav" aria-label="Hauptnavigation">
+      <ul>
+        {nav.map((n, i) => (
+          <li>
+            <a href={n.href} class:list={['ulink', { 'is-active': isActive(n.match) }]} data-nav={n.match}>
+              <span class="nav-idx num">0{i + 1}</span>{n.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <button class="menu-btn" aria-expanded="false" aria-controls="menu" data-menu-btn>
+      <span class="menu-label" data-open-label>Menü</span>
+      <span class="menu-icon" aria-hidden="true"><i></i><i></i></span>
+    </button>
+  </div>
+
+  <div class="menu" id="menu" data-menu aria-hidden="true">
+    <div class="wrap menu-inner">
+      <ul class="menu-list">
+        <li><a href={url('/')}><span class="num">00</span>Start</a></li>
+        {nav.map((n, i) => <li><a href={n.href}><span class="num">0{i + 1}</span>{n.label}</a></li>)}
+      </ul>
+      <div class="menu-foot">
+        <p>{office.street}<br />{office.city}</p>
+        <p><a href={office.phoneHref}>{office.phone}</a><br /><a href={`mailto:${office.email}`}>{office.email}</a></p>
+        <p><a href={office.instagram} target="_blank" rel="noopener">Instagram</a> · <a href={office.facebook} target="_blank" rel="noopener">Facebook</a></p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 100;
+    color: var(--ink);
+    transition: transform 0.7s var(--ease-out), color 0.5s var(--ease-out);
+  }
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    height: var(--header-h);
+    background: rgb(244 241 236 / 0.78);
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    border-bottom: 1px solid var(--line);
+    opacity: 0;
+    transition: opacity 0.5s var(--ease-out);
+  }
+  :global(.site-header.is-scrolled)::before { opacity: 1; }
+  :global(.site-header.is-hidden) { transform: translateY(-100%); }
+  :global(.site-header.is-overlay:not(.is-scrolled):not(.menu-open)) { color: #fff; }
+
+  .bar {
+    position: relative;
+    height: var(--header-h);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+  .brand { display: flex; align-items: center; gap: 0.95rem; }
+  .brand :global(.brand-mark) { width: 46px; height: auto; transition: transform 0.8s var(--ease-out); }
+  .brand:hover :global(.brand-mark) { transform: rotate(180deg); }
+  .brand-word {
+    font-size: 0.78rem;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
+  .nav ul { display: flex; gap: clamp(1.5rem, 3.5vw, 3.5rem); }
+  .nav a { font-size: 0.9rem; letter-spacing: 0.02em; display: inline-flex; align-items: baseline; gap: 0.45rem; padding-bottom: 2px; }
+  .nav-idx { font-size: 0.62rem; opacity: 0.55; }
+
+  .menu-btn { display: none; align-items: center; gap: 0.8rem; font-size: 0.8rem; letter-spacing: 0.16em; text-transform: uppercase; position: relative; z-index: 2; }
+  .menu-icon { width: 28px; height: 10px; position: relative; }
+  .menu-icon i { position: absolute; left: 0; right: 0; height: 1px; background: currentColor; transition: transform 0.6s var(--ease-out), top 0.6s var(--ease-out); }
+  .menu-icon i:first-child { top: 0; }
+  .menu-icon i:last-child { top: 9px; }
+  :global(.menu-open) .menu-icon i:first-child { top: 5px; transform: rotate(20deg); }
+  :global(.menu-open) .menu-icon i:last-child { top: 5px; transform: rotate(-20deg); }
+
+  .menu {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background: var(--paper);
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 0.9s var(--ease-in-out);
+    visibility: hidden;
+  }
+  :global(.menu-open) .menu { clip-path: inset(0 0 0 0); visibility: visible; }
+  .menu-inner { height: 100%; display: flex; flex-direction: column; justify-content: space-between; padding-top: calc(var(--header-h) + 3rem); padding-bottom: 2rem; }
+  .menu-list a {
+    display: flex;
+    align-items: baseline;
+    gap: 1.2rem;
+    font-family: var(--serif);
+    font-size: clamp(3.2rem, 14vw, 6rem);
+    line-height: 1.08;
+    border-bottom: 1px solid var(--line);
+    padding-block: 0.4rem;
+    transform: translateY(40%);
+    opacity: 0;
+    transition: transform 0.9s var(--ease-out), opacity 0.9s var(--ease-out);
+  }
+  .menu-list li:nth-child(2) a { transition-delay: 0.05s; }
+  .menu-list li:nth-child(3) a { transition-delay: 0.1s; }
+  .menu-list li:nth-child(4) a { transition-delay: 0.15s; }
+  :global(.menu-open) .menu-list a { transform: none; opacity: 1; transition-delay: calc(0.25s + var(--md, 0s)); }
+  .menu-list .num { font-family: var(--sans); font-size: 0.75rem; color: var(--stone); }
+  .menu-foot { display: grid; gap: 1rem; font-size: var(--fs-sm); color: var(--ink-2); }
+
+  @media (max-width: 860px) {
+    .nav { display: none; }
+    .menu-btn { display: inline-flex; }
+    .brand-word { display: none; }
+  }
+</style>

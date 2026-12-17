@@ -1,0 +1,15 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+const L = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.';
+const sections = [
+  { h: 'Angaben gemäß § 5 DDG', p: ['Musterfirma Architekten PartGmbB<br />Musterstraße 1<br />12345 Musterstadt', 'Vertreten durch: Max Mustermann, Erika Musterfrau'] },
+  { h: 'Kontakt', p: ['Telefon: +49 000 000000<br />Telefax: +49 000 000001<br />E-Mail: kontakt@example.com'] },
+  { h: 'Registereintrag', p: ['Eintragung im Partnerschaftsregister.<br />Registergericht: Amtsgericht Musterstadt<br />Registernummer: PR 000000'] },
+  { h: 'Berufsbezeichnung und berufsrechtliche Regelungen', p: ['Berufsbezeichnung: Architekt / Architektin (verliehen in Deutschland)<br />Zuständige Kammer: Musterkammer', L] },
+  { h: 'Redaktionell verantwortlich', p: ['Max Mustermann, Musterstraße 1, 12345 Musterstadt'] },
+  { h: 'Haftung für Inhalte', p: [L, L] },
+  { h: 'Haftung für Links', p: [L] },
+  { h: 'Urheberrecht', p: [L, 'Bildnachweis: Lorem ipsum, Dolor sit amet.'] },
+];
+---
+<LegalPage title="Impressum" eyebrow="Rechtliches" sections={sections} />

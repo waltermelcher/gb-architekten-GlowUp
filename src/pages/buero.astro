@@ -1,0 +1,158 @@
+---
+import Base from '../layouts/Base.astro';
+import Img from '../components/Img.astro';
+import Arrow from '../components/Arrow.astro';
+import { profile, statement, partners, team, jobs, office } from '../data/office';
+import { imagesFor } from '../lib/images';
+import plans from '../assets/layout/architect-wide.jpg';
+
+const lead = imagesFor('althengstett')[3];
+---
+<Base title="Büro" description="Büroprofil, Partner und Mitarbeiter von G & B Architekten – Gerhardt & Ballreich Architekten PartGmbB, seit 1990 in Sindelfingen. Aktuelle Jobangebote.">
+  <section class="wrap head">
+    <p class="eyebrow" data-reveal>Büro</p>
+    <h1 class="title" data-split>Seit 1990<br /><em>in Sindelfingen.</em></h1>
+    <nav class="subnav" aria-label="Abschnitte" data-reveal style="--d:.3s">
+      <a href="#profil" class="ulink">Büroprofil</a>
+      <a href="#partner" class="ulink">Partner</a>
+      <a href="#team" class="ulink">Mitarbeiter</a>
+      <a href="#jobs" class="ulink">Jobs</a>
+    </nav>
+  </section>
+
+  <!-- PROFIL -->
+  <section id="profil" class="wrap profil">
+    <div class="profil-media media" data-reveal="clip">
+      <div class="pm-img" data-parallax="0.08"><Img src={lead} alt="Geschosswohnungsbau Althengstett – Dachterrasse" sizes="(max-width: 860px) 100vw, 45vw" /></div>
+    </div>
+    <div class="profil-text">
+      <p class="eyebrow" data-reveal>Büroprofil</p>
+      {profile.map((t, i) => <p class:list={['pt', { 'pt--lead serif': i === 0 }]} data-reveal style={`--d:${i * 0.06}s`}>{t}</p>)}
+    </div>
+  </section>
+
+  <section class="wrap quote-wrap">
+    <p class="quote serif" data-scrub>{statement}</p>
+  </section>
+
+  <!-- PARTNER -->
+  <section id="partner" class="partner-sec">
+    <div class="wrap">
+      <header class="sec-head">
+        <p class="eyebrow" data-reveal>Partner</p>
+        <h2 class="sec-title" data-split>Büroleitung</h2>
+      </header>
+      <div class="partners">
+        {partners.map((p, i) => (
+          <article class="partner" data-reveal style={`--d:${i * 0.1}s`}>
+            <p class="p-title">{p.title}</p>
+            <h3 class="p-name">{p.name}</h3>
+            <p class="p-role">{p.role} · {p.born}</p>
+            <ol class="cv">
+              {p.cv.map(([y, t]) => <li><span class="num">{y}</span><span>{t}</span></li>)}
+            </ol>
+            <p class="p-contact">
+              <a class="ulink" href={`tel:${p.phone.replace(/[^+\d]/g, '')}`}>{p.phone}</a>
+              <a class="ulink" href={`mailto:${p.email}`}>{p.email}</a>
+            </p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- TEAM -->
+  <section id="team" class="wrap team-sec">
+    <header class="sec-head">
+      <p class="eyebrow" data-reveal>Mitarbeiter</p>
+      <h2 class="sec-title" data-split>Das Team</h2>
+    </header>
+    <ul class="team">
+      {team.map((m, i) => (
+        <li class="member" data-reveal style={`--d:${(i % 4) * 0.05}s`}>
+          <span class="num m-i">{String(i + 1).padStart(2, '0')}</span>
+          <span class="m-name serif">{m.name}</span>
+          <a class="m-phone ulink" href={`tel:${m.phone.replace(/[^+\d]/g, '')}`}>{m.phone}</a>
+          <a class="m-mail ulink" href={`mailto:${m.email}`}>{m.email}</a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- JOBS -->
+  <section id="jobs" class="jobs">
+    <div class="jobs-media media">
+      <div class="jobs-img" data-parallax="0.12"><Img src={plans} alt="" sizes="100vw" /></div>
+    </div>
+    <div class="wrap jobs-inner">
+      <div class="jobs-card" data-reveal>
+        <p class="eyebrow">Jobs</p>
+        <p class="jobs-intro">{jobs.intro}</p>
+        <ul class="jobs-list">
+          {jobs.positions.map((j) => <li class="serif">{j}</li>)}
+        </ul>
+        <p class="jobs-note">{jobs.note}</p>
+        <a class="btn" href={`mailto:${office.email}?subject=${encodeURIComponent('Bewerbung: ' + jobs.positions[0])}`}>Jetzt bewerben <Arrow /></a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .head { padding-top: calc(var(--header-h) + clamp(4rem, 10vw, 9rem)); padding-bottom: clamp(3rem, 6vw, 5rem); }
+  .title { font-size: var(--fs-hero); line-height: 0.86; letter-spacing: -0.04em; margin-top: 1.2rem; }
+  .title :global(em) { color: var(--stone); }
+  .subnav { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; margin-top: clamp(2.5rem, 5vw, 4rem); padding-top: 1.2rem; border-top: 1px solid var(--line); font-size: var(--fs-sm); }
+
+  .profil { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter); align-items: start; padding-block: clamp(3rem, 7vw, 6rem); }
+  .profil-media { grid-column: 1 / span 5; aspect-ratio: 4 / 5; position: sticky; top: calc(var(--header-h) + 2rem); }
+  .pm-img { position: absolute; inset: -8% 0; }
+  .pm-img :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .profil-text { grid-column: 7 / -1; display: grid; gap: 1.6rem; }
+  .pt { color: var(--ink-2); max-width: 54ch; }
+  .pt--lead { font-size: var(--fs-xl); line-height: 1.15; color: var(--ink); margin-top: 0.6rem; }
+
+  .quote-wrap { padding-block: clamp(5rem, 11vw, 10rem); }
+  .quote { font-size: var(--fs-2xl); line-height: 1.08; letter-spacing: -0.018em; max-width: 30ch; }
+
+  .partner-sec { background: var(--paper-2); padding-block: clamp(5rem, 11vw, 10rem); }
+  .sec-head { display: grid; gap: 1rem; margin-bottom: clamp(3rem, 6vw, 5rem); }
+  .sec-title { font-size: var(--fs-3xl); line-height: 0.95; letter-spacing: -0.03em; }
+  .partners { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter); }
+  .partner { border-top: 1px solid var(--line-strong); padding-top: 1.8rem; }
+  .p-title { font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--stone); }
+  .p-name { font-size: var(--fs-2xl); margin-block: 0.6rem 0.4rem; letter-spacing: -0.025em; }
+  .p-role { color: var(--stone); font-size: var(--fs-sm); }
+  .cv { margin-top: 2.2rem; display: grid; }
+  .cv li { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem; padding-block: 0.85rem; border-bottom: 1px solid var(--line); font-size: var(--fs-sm); }
+  .cv .num { color: var(--stone); }
+  .p-contact { display: flex; flex-wrap: wrap; gap: 0.6rem 2rem; margin-top: 1.6rem; font-size: var(--fs-sm); }
+
+  .team-sec { padding-block: clamp(5rem, 11vw, 10rem); }
+  .team { border-top: 1px solid var(--line); }
+  .member { display: grid; grid-template-columns: 3rem minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: 1.5rem; align-items: baseline; padding-block: 1.3rem; border-bottom: 1px solid var(--line); font-size: var(--fs-sm); transition: padding 0.5s var(--ease-out); }
+  .member:hover { padding-left: 0.8rem; }
+  .m-i { color: var(--stone); }
+  .m-name { font-size: clamp(1.5rem, 1.1rem + 1.3vw, 2.3rem); line-height: 1.1; }
+  .m-phone, .m-mail { justify-self: start; color: var(--ink-2); }
+
+  .jobs { position: relative; padding-block: clamp(6rem, 14vw, 12rem); overflow: hidden; }
+  .jobs-media { position: absolute; inset: 0; }
+  .jobs-img { position: absolute; inset: -12% 0; }
+  .jobs-img :global(img) { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(0.9) brightness(1.05); opacity: 0.55; }
+  .jobs-inner { position: relative; }
+  .jobs-card { background: var(--paper); max-width: 760px; padding: clamp(2rem, 5vw, 4.5rem); display: grid; gap: 1.4rem; box-shadow: 0 40px 80px -40px rgb(29 32 35 / 0.35); }
+  .jobs-intro { color: var(--ink-2); }
+  .jobs-list li { font-size: var(--fs-2xl); line-height: 1; letter-spacing: -0.02em; }
+  .jobs-note { font-size: 0.8rem; color: var(--stone); max-width: 60ch; }
+  .jobs-card .btn { justify-self: start; margin-top: 0.6rem; }
+
+  @media (max-width: 860px) {
+    .profil-media, .profil-text { grid-column: 1 / -1; }
+    .profil-media { position: relative; top: 0; margin-bottom: 3rem; aspect-ratio: 4 / 3; }
+    .partners { grid-template-columns: 1fr; gap: 4rem; }
+    .member { grid-template-columns: 2rem 1fr; }
+    .m-phone, .m-mail { grid-column: 2; }
+    .cv li { grid-template-columns: 6rem 1fr; }
+  }
+</style>

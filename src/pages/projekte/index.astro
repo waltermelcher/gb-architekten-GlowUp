@@ -1,0 +1,155 @@
+---
+import Base from '../../layouts/Base.astro';
+import Img from '../../components/Img.astro';
+import { projects, categoryLabel } from '../../data/projects';
+import { coverFor } from '../../lib/images';
+import { url } from '../../lib/site';
+
+const cats = (p: (typeof projects)[number]) => [p.category, p.competition ? 'wettbewerb' : ''].filter(Boolean).join(' ');
+const filters = [
+  { key: 'all', label: 'Alle' },
+  { key: 'wohnungsbau', label: 'Wohnungsbau' },
+  { key: 'bestand', label: 'Bauen im Bestand' },
+  { key: 'oeffentlich', label: 'Öffentliche Gebäude' },
+  { key: 'wettbewerb', label: 'Wettbewerbe' },
+];
+const countFor = (k: string) => (k === 'all' ? projects.length : projects.filter((p) => cats(p).split(' ').includes(k)).length);
+---
+<Base title="Projekte" description="Bauprojekte von G & B Architekten: Wohnungsbau, Bauen im Bestand, öffentliche Gebäude und Wettbewerbe in Sindelfingen, Stuttgart, Böblingen und der Region.">
+  <section class="wrap head">
+    <p class="eyebrow" data-reveal>Bauprojekte</p>
+    <h1 class="title" data-split>Projekte <sup class="num" data-count-visible>{projects.length}</sup></h1>
+  </section>
+
+  <section class="wrap" data-projects data-mode="grid">
+    <div class="toolbar" data-reveal>
+      <div class="filters" role="group" aria-label="Projekte filtern">
+        {filters.map((f, i) => (
+          <button class="chip" data-filter={f.key} aria-pressed={i === 0 ? 'true' : 'false'}>
+            {f.label}<span class="num">{countFor(f.key)}</span>
+          </button>
+        ))}
+      </div>
+      <div class="views" role="group" aria-label="Ansicht">
+        <button data-view-btn="grid" aria-pressed="true">Raster</button>
+        <span aria-hidden="true">/</span>
+        <button data-view-btn="index" aria-pressed="false">Index</button>
+      </div>
+    </div>
+
+    <!-- GRID -->
+    <div class="pgrid" data-view="grid">
+      {projects.map((p, i) => (
+        <a href={url(`/projekte/${p.slug}/`)} class="card" data-cat={cats(p)} data-pos={i % 4} data-cursor="Ansehen">
+          <div class="media media--zoom card-media" data-reveal="clip" transition:name={`img-${p.slug}`}>
+            <Img src={coverFor(p.slug)} alt={p.title} sizes="(max-width: 860px) 100vw, 55vw" />
+          </div>
+          <div class="card-meta" data-reveal>
+            <span class="num card-i">{String(i + 1).padStart(2, '0')}</span>
+            <span class="card-t">
+              <span class="card-name">{p.short}</span>
+              <span class="card-place">{p.place}</span>
+            </span>
+            <span class="card-y num">{p.year}</span>
+          </div>
+        </a>
+      ))}
+    </div>
+
+    <!-- INDEX -->
+    <div class="pindex" data-view="index">
+      <div class="row row--head" aria-hidden="true">
+        <span>Nr.</span><span>Projekt</span><span>Ort</span><span>Kategorie</span><span>Jahr</span>
+      </div>
+      <ul>
+        {projects.map((p, i) => (
+          <li data-cat={cats(p)}>
+            <a href={url(`/projekte/${p.slug}/`)} class="row" data-row={p.slug}>
+              <span class="num muted">{String(i + 1).padStart(2, '0')}</span>
+              <span class="row-name serif">{p.short}</span>
+              <span>{p.place}</span>
+              <span class="muted">{categoryLabel[p.category]}{p.competition ? ' · Wettbewerb' : ''}</span>
+              <span class="num">{p.year}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="preview" data-preview aria-hidden="true">
+        {projects.map((p) => (
+          <div class="preview-img" data-preview-img={p.slug}>
+            <Img src={coverFor(p.slug)} alt="" sizes="360px" widths={[480, 720]} />
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Filter aus URL-Hash übernehmen (z. B. /projekte/#bestand)
+  document.addEventListener('astro:page-load', () => {
+    const h = location.hash.slice(1);
+    if (!h) return;
+    const btn = document.querySelector<HTMLButtonElement>(`[data-filter="${CSS.escape(h)}"]`);
+    btn?.click();
+  });
+</script>
+
+<style>
+  .head { padding-top: calc(var(--header-h) + clamp(4rem, 10vw, 9rem)); padding-bottom: clamp(2.5rem, 5vw, 4rem); }
+  .title { font-size: var(--fs-hero); line-height: 0.85; letter-spacing: -0.04em; margin-top: 1.2rem; }
+  .title sup { font-family: var(--sans); font-size: 0.14em; letter-spacing: 0; vertical-align: top; position: relative; top: 0.9em; color: var(--stone); }
+
+  .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.2rem; padding-block: 1.4rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: clamp(3rem, 6vw, 5rem); position: sticky; top: 0; z-index: 5; background: var(--paper); }
+  .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .chip { display: inline-flex; gap: 0.5rem; align-items: baseline; padding: 0.55rem 1rem; border: 1px solid var(--line); border-radius: 999px; font-size: 0.82rem; transition: background 0.4s, color 0.4s, border-color 0.4s; }
+  .chip .num { font-size: 0.65rem; opacity: 0.6; }
+  .chip:hover { border-color: var(--ink); }
+  .chip[aria-pressed='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .views { display: flex; gap: 0.7rem; font-size: 0.82rem; color: var(--stone); }
+  .views button { color: var(--stone); transition: color 0.3s; }
+  .views button[aria-pressed='true'] { color: var(--ink); text-decoration: underline; text-underline-offset: 5px; }
+
+  [data-mode='grid'] .pindex, [data-mode='index'] .pgrid { display: none; }
+  .is-out { display: none !important; }
+
+  /* GRID */
+  .pgrid { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter); row-gap: clamp(3.5rem, 8vw, 8rem); padding-bottom: clamp(5rem, 10vw, 9rem); }
+  .card { display: block; }
+  .card-media { aspect-ratio: 4 / 3; }
+  .card[data-pos='0'] { grid-column: 1 / span 7; }
+  .card[data-pos='1'] { grid-column: 9 / span 4; margin-top: 35%; }
+  .card[data-pos='1'] .card-media, .card[data-pos='2'] .card-media { aspect-ratio: 4 / 5; }
+  .card[data-pos='2'] { grid-column: 2 / span 4; }
+  .card[data-pos='3'] { grid-column: 7 / span 6; margin-top: 22%; }
+  .card[data-pos='3'] .card-media { aspect-ratio: 3 / 2; }
+  .card-meta { display: grid; grid-template-columns: 2.8rem 1fr auto; gap: 1rem; padding-top: 1rem; font-size: var(--fs-sm); }
+  .card-i, .card-place, .card-y { color: var(--stone); }
+  .card-t { display: grid; }
+  .card-name { font-weight: 500; }
+
+  /* INDEX */
+  .pindex { padding-bottom: clamp(5rem, 10vw, 9rem); position: relative; }
+  .row { display: grid; grid-template-columns: 3.5rem minmax(0, 2.2fr) minmax(0, 1.2fr) minmax(0, 1.3fr) 5rem; gap: 1.5rem; align-items: baseline; padding-block: 1.25rem; border-bottom: 1px solid var(--line); transition: padding 0.5s var(--ease-out), color 0.4s; font-size: var(--fs-sm); }
+  .row--head { font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--stone); padding-block: 0 1rem; }
+  .row-name { font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.4rem); line-height: 1.1; }
+  .row > span:last-child { text-align: right; }
+  .pindex ul:hover .row { color: var(--stone-2); }
+  .pindex ul .row:hover { color: var(--ink); padding-left: 1rem; }
+  .muted { color: var(--stone); }
+
+  .preview { position: fixed; left: 0; top: 0; width: 340px; aspect-ratio: 4 / 3; margin: -130px 0 0 40px; pointer-events: none; z-index: 50; opacity: 0; transition: opacity 0.4s var(--ease-out); }
+  .preview.on { opacity: 1; }
+  .preview-img { position: absolute; inset: 0; overflow: hidden; clip-path: inset(50% 50% 50% 50%); transition: clip-path 0.7s var(--ease-out); }
+  .preview-img.is-on { clip-path: inset(0 0 0 0); z-index: 1; }
+  .preview-img :global(img) { width: 100%; height: 100%; object-fit: cover; }
+
+  @media (max-width: 860px) {
+    .card { grid-column: 1 / -1 !important; margin-top: 0 !important; }
+    .card .card-media { aspect-ratio: 4 / 3 !important; }
+    .row { grid-template-columns: 2.2rem 1fr 3.5rem; }
+    .row > span:nth-child(3), .row > span:nth-child(4) { display: none; }
+    .preview { display: none; }
+    .toolbar { position: static; }
+  }
+</style>

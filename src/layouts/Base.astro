@@ -1,0 +1,143 @@
+---
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import { getImage } from 'astro:assets';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import LogoMark from '../components/LogoMark.astro';
+import { indexable, robotsGuardScript, url } from '../lib/site';
+import { office } from '../data/office';
+import { coverFor } from '../lib/images';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  overlayHeader?: boolean;
+  ogImage?: ImageMetadata;
+  bodyClass?: string;
+}
+
+const {
+  title,
+  description = 'G & B Architekten – Gerhardt & Ballreich Architekten PartGmbB aus Sindelfingen. Wohnungsbau, Bauen im Bestand und öffentliche Gebäude – Leistungsphasen 1-9.',
+  overlayHeader = false,
+  ogImage,
+  bodyClass,
+} = Astro.props;
+
+const fullTitle = title ? `${title} — G & B Architekten Sindelfingen` : 'G & B Architekten — Gerhardt & Ballreich Architekten, Sindelfingen';
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const og = await getImage({ src: ogImage ?? coverFor('kesslerstrasse-boeblingen'), width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 80 });
+const ogUrl = new URL(og.src, Astro.site);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  additionalType: 'https://schema.org/ArchitectureFirm',
+  name: office.legal,
+  alternateName: office.name,
+  url: new URL(url('/'), Astro.site).href,
+  telephone: office.phone,
+  email: office.email,
+  foundingDate: '1990',
+  address: { '@type': 'PostalAddress', streetAddress: office.street, postalCode: '71063', addressLocality: 'Sindelfingen', addressCountry: 'DE' },
+  sameAs: [office.instagram, office.facebook],
+};
+---
+<!doctype html>
+<html lang="de" class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+
+    {/* ── Indexierung: automatisch je nach Build-Domain ── */}
+    {indexable
+      ? <meta name="robots" content="index, follow, max-image-preview:large" />
+      : <meta name="robots" content="noindex, nofollow, noarchive" />}
+    <script is:inline set:html={robotsGuardScript}></script>
+    <link rel="canonical" href={canonical.href} />
+    {indexable && <link rel="sitemap" href={url('/sitemap.xml')} />}
+
+    <meta name="theme-color" content="#f4f1ec" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={url('/apple-touch-icon.png')} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:site_name" content="G & B Architekten" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:image" content={ogUrl.href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+    <script is:inline>
+      document.documentElement.classList.replace('no-js', 'js');
+      try {
+        if (!sessionStorage.getItem('gb-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.documentElement.classList.add('intro');
+        }
+      } catch (e) {}
+    </script>
+
+    <ClientRouter fallback="swap" />
+  </head>
+  <body class={bodyClass}>
+    <a class="skip" href="#main">Zum Inhalt springen</a>
+
+    <div class="intro-screen" aria-hidden="true" transition:persist="intro">
+      <div class="intro-inner">
+        <LogoMark class="intro-mark" animated />
+        <p class="intro-word">G&amp;B Architekten</p>
+      </div>
+      <p class="intro-meta"><span>Sindelfingen</span><span class="num" data-intro-count>00</span><span>seit 1990</span></p>
+    </div>
+
+    <Header overlay={overlayHeader} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+
+    <div class="cursor" data-cursor-el transition:persist="cursor" aria-hidden="true"><span data-cursor-label>Ansehen</span></div>
+
+    <script>
+      import '../scripts/app';
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  .intro-screen { display: none; }
+  html.intro .intro-screen {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: var(--paper);
+    color: var(--ink);
+    align-items: center;
+    justify-content: center;
+    animation: intro-out 1s var(--ease-in-out) 2.1s forwards;
+  }
+  html.intro body { overflow: hidden; }
+  .intro-inner { display: grid; justify-items: center; gap: 1.6rem; }
+  .intro-mark { width: clamp(90px, 12vw, 150px); color: var(--stone); }
+  html.intro .intro-mark path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.3s var(--ease-in-out) forwards; }
+  html.intro .intro-mark path:nth-child(2) { animation-delay: 0.45s; animation-duration: 0.7s; }
+  html.intro .intro-mark path:nth-child(3) { animation-delay: 0.2s; }
+  html.intro .intro-mark path:nth-child(4) { animation-delay: 0.6s; animation-duration: 0.7s; }
+  .intro-word { font-size: 0.8rem; letter-spacing: 0.42em; text-transform: uppercase; color: var(--stone); opacity: 0; animation: fade 1s var(--ease-out) 0.9s forwards; }
+  .intro-meta { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 2rem; display: flex; justify-content: space-between; font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--stone); }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes fade { to { opacity: 1; } }
+  @keyframes intro-out { to { clip-path: inset(0 0 100% 0); visibility: hidden; } }
+</style>

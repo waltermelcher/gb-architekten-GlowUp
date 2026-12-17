@@ -1,0 +1,77 @@
+---
+import LogoMark from './LogoMark.astro';
+import Arrow from './Arrow.astro';
+import { url } from '../lib/site';
+import { office } from '../data/office';
+const year = new Date().getFullYear();
+---
+<footer class="footer" data-footer>
+  <div class="wrap">
+    <div class="cta">
+      <p class="eyebrow">Kontakt</p>
+      <a href={url('/kontakt/')} class="cta-link" data-cursor="Schreiben">
+        <span class="serif">Lassen Sie uns</span>
+        <span class="serif italic">gemeinsam planen.</span>
+        <Arrow dir="up-right" class="cta-arrow" />
+      </a>
+    </div>
+
+    <div class="cols">
+      <div class="col brandcol">
+        <LogoMark class="f-mark" />
+        <p class="f-word">G&amp;B Architekten</p>
+        <p class="muted small">{office.line1}<br />{office.line2}</p>
+      </div>
+      <div class="col">
+        <p class="eyebrow">Adresse</p>
+        <p>{office.street}<br />{office.city}</p>
+        <a class="ulink ulink--static small" href={office.maps} target="_blank" rel="noopener">Route planen (Google Maps)</a>
+      </div>
+      <div class="col">
+        <p class="eyebrow">Telefon &amp; E-Mail</p>
+        <p><a class="ulink" href={office.phoneHref}>{office.phone}</a><br /><a class="ulink" href={`mailto:${office.email}`}>{office.email}</a></p>
+      </div>
+      <div class="col">
+        <p class="eyebrow">Social Media</p>
+        <p><a class="ulink" href={office.instagram} target="_blank" rel="noopener">Instagram</a><br /><a class="ulink" href={office.facebook} target="_blank" rel="noopener">Facebook</a></p>
+      </div>
+    </div>
+
+    <div class="bottom">
+      <p>© {year} {office.legal}</p>
+      <nav aria-label="Rechtliches">
+        <a class="ulink" href={url('/impressum/')}>Impressum</a>
+        <a class="ulink" href={url('/datenschutz/')}>Datenschutzerklärung</a>
+      </nav>
+      <button class="ulink totop" data-totop>Nach oben ↑</button>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer { background: var(--ink); color: var(--paper); padding-top: clamp(5rem, 10vw, 9rem); position: relative; z-index: 1; }
+  .footer .eyebrow { color: var(--stone-2); margin-bottom: 1rem; }
+  .cta { padding-bottom: clamp(4rem, 9vw, 8rem); border-bottom: 1px solid rgb(255 255 255 / 0.12); }
+  .cta-link { display: inline-flex; flex-wrap: wrap; align-items: flex-end; column-gap: 0.25em; font-size: var(--fs-3xl); line-height: 0.95; letter-spacing: -0.02em; }
+  .cta-link .italic { color: var(--stone-2); transition: color 0.6s var(--ease-out); }
+  .cta-link:hover .italic { color: var(--paper); }
+  .cta-link :global(.cta-arrow) { width: 0.6em; height: 0.6em; margin-left: 0.2em; margin-bottom: 0.12em; transition: transform 0.8s var(--ease-out); }
+  .cta-link:hover :global(.cta-arrow) { transform: rotate(0deg) !important; }
+
+  .cols { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 2.5rem var(--gutter); padding-block: 4rem; font-size: var(--fs-sm); line-height: 1.8; }
+  .brandcol :global(.f-mark) { width: 64px; color: var(--paper); margin-bottom: 1.2rem; }
+  .f-word { font-size: 0.75rem; letter-spacing: 0.32em; text-transform: uppercase; margin-bottom: 0.6rem; }
+  .small { font-size: 0.8rem; }
+  .muted { color: var(--stone-2); }
+
+  .bottom { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; justify-content: space-between; align-items: center; padding-block: 1.8rem 2.2rem; border-top: 1px solid rgb(255 255 255 / 0.12); font-size: 0.78rem; color: var(--stone-2); }
+  .bottom nav { display: flex; gap: 2rem; }
+  .bottom a, .totop { color: var(--paper); }
+  .totop { font-size: 0.78rem; }
+
+  @media (max-width: 900px) {
+    .cols { grid-template-columns: 1fr 1fr; }
+    .brandcol { grid-column: 1 / -1; }
+  }
+  @media (max-width: 520px) { .cols { grid-template-columns: 1fr; } }
+</style>

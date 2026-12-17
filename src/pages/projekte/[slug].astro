@@ -1,0 +1,186 @@
+---
+import type { GetStaticPaths, ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Img from '../../components/Img.astro';
+import Arrow from '../../components/Arrow.astro';
+import { projects, categoryLabel, type Project } from '../../data/projects';
+import { imagesFor, coverFor } from '../../lib/images';
+import { url } from '../../lib/site';
+
+export const getStaticPaths = (() =>
+  projects.map((p, i) => ({
+    params: { slug: p.slug },
+    props: { project: p, next: projects[(i + 1) % projects.length], index: i },
+  }))) satisfies GetStaticPaths;
+
+interface Props { project: Project; next: Project; index: number }
+const { project: p, next, index } = Astro.props;
+
+const imgs = imagesFor(p.slug);
+const [cover, ...gallery] = imgs;
+const caption = (i: number) => p.captions?.[i] ?? p.title;
+
+// große Versionen für die Lightbox (alle Bilder inkl. Cover)
+const large = await Promise.all(imgs.map((src) => getImage({ src, width: Math.min(src.width, 2400), format: 'webp', quality: 82 })));
+
+// Galerie-Rhythmus: Hochformate paarweise, Querformate abwechselnd groß / eingerückt
+type Item = { src: ImageMetadata; i: number; kind: 'full' | 'inset' | 'pair' };
+const items: Item[] = gallery.map((src, k) => {
+  const portrait = src.height > src.width * 1.05;
+  return { src, i: k + 1, kind: portrait ? 'pair' : k % 3 === 0 ? 'full' : 'inset' };
+});
+
+const facts = [
+  ['Projekt', p.lead],
+  ['Ort', p.address],
+  ['Bauherr', p.client],
+  ['Leistung', p.phases],
+  p.completion ? ['Fertigstellung', p.completion] : null,
+  ['Kategorie', categoryLabel[p.category] + (p.competition ? ' · Wettbewerb' : '')],
+].filter(Boolean) as [string, string][];
+---
+<Base title={p.title} description={`${p.lead} – ${p.address}. Bauherr: ${p.client}. ${p.phases}${p.completion ? `, Fertigstellung ${p.completion}` : ''}. G & B Architekten Sindelfingen.`} ogImage={cover}>
+  <article>
+    <header class="wrap phead">
+      <div class="crumbs" data-reveal>
+        <a href={url('/projekte/')} class="ulink">Projekte</a>
+        <span class="num">{String(index + 1).padStart(2, '0')} / {projects.length}</span>
+      </div>
+      <p class="eyebrow" data-reveal style="--d:.05s">{categoryLabel[p.category]}{p.competition ? ' · Wettbewerb' : ''} — {p.place}</p>
+      <h1 class="ptitle" data-split style="--d:.1s">{p.title}</h1>
+    </header>
+
+    <div class="cover">
+      <a href={large[0].src} class="cover-inner media" data-lb={large[0].src} data-lb-alt={caption(0)} data-cursor="Vergrößern" transition:name={`img-${p.slug}`}>
+        <div class="cover-img" data-parallax="0.08">
+          <Img src={cover} alt={`${p.title} – ${caption(0)}`} priority sizes="100vw" />
+        </div>
+      </a>
+    </div>
+
+    <section class="wrap info grid">
+      <dl class="facts">
+        {facts.map(([k, v], i) => (
+          <div class="fact" data-reveal style={`--d:${i * 0.05}s`}>
+            <dt class="eyebrow">{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+        {p.link && (
+          <div class="fact" data-reveal>
+            <dt class="eyebrow">Presse</dt>
+            <dd><a href={p.link.href} class="ulink ulink--static" target="_blank" rel="noopener">{p.link.label} ↗</a></dd>
+          </div>
+        )}
+      </dl>
+      <div class="intro">
+        <p class="intro-text serif" data-split>{p.lead}</p>
+        <p class="intro-sub" data-reveal>{p.address}</p>
+        {p.credits && <p class="credits" data-reveal>{p.credits}</p>}
+      </div>
+    </section>
+
+    {items.length > 0 && (
+      <section class="wrap gallery" aria-label="Bildergalerie">
+        {items.map((it) => (
+          <figure class={`g g--${it.kind}`}>
+            <a href={large[it.i].src} class="media media--zoom g-media" data-lb={large[it.i].src} data-lb-alt={caption(it.i)} data-cursor="Vergrößern" data-reveal="clip">
+              <Img src={it.src} alt={`${p.short} – ${caption(it.i)}`} sizes={it.kind === 'full' ? '100vw' : '(max-width: 860px) 100vw, 50vw'} />
+            </a>
+            <figcaption data-reveal><span class="num">{String(it.i + 1).padStart(2, '0')}</span>{caption(it.i)}</figcaption>
+          </figure>
+        ))}
+      </section>
+    )}
+  </article>
+
+  <a href={url(`/projekte/${next.slug}/`)} class="next" data-cursor="Weiter">
+    <div class="next-media media">
+      <div class="next-img" data-parallax="0.1"><Img src={coverFor(next.slug)} alt="" sizes="(orientation: portrait) 150vh, 100vw" /></div>
+    </div>
+    <div class="wrap next-content">
+      <p class="eyebrow next-eyebrow">Nächstes Projekt</p>
+      <p class="next-title serif">{next.short}</p>
+      <p class="next-meta">{next.place} — {next.year} <Arrow /></p>
+    </div>
+  </a>
+
+  <dialog class="lightbox" data-lightbox aria-label="Bildansicht">
+    <img alt="" />
+    <div class="lb-bar">
+      <span class="num" data-lb-num></span>
+      <span class="lb-cap" data-lb-cap></span>
+      <div class="lb-btns">
+        <button data-lb-prev aria-label="Vorheriges Bild"><Arrow dir="left" /></button>
+        <button data-lb-next aria-label="Nächstes Bild"><Arrow /></button>
+        <button data-lb-close aria-label="Schließen" class="lb-close">Schließen</button>
+      </div>
+    </div>
+  </dialog>
+</Base>
+
+<style>
+  .phead { padding-top: calc(var(--header-h) + clamp(3rem, 8vw, 7rem)); padding-bottom: clamp(2.5rem, 5vw, 4.5rem); }
+  .crumbs { display: flex; justify-content: space-between; font-size: var(--fs-sm); color: var(--stone); padding-bottom: 1.2rem; margin-bottom: clamp(2rem, 5vw, 4rem); border-bottom: 1px solid var(--line); }
+  .ptitle { font-size: var(--fs-3xl); line-height: 0.94; letter-spacing: -0.03em; max-width: 16ch; margin-top: 1.2rem; }
+
+  .cover { padding-inline: var(--gutter); }
+  .cover-inner { display: block; height: min(88vh, 62vw); min-height: 360px; }
+  .cover-img { position: absolute; inset: -8% 0; }
+  .cover-img :global(img) { width: 100%; height: 100%; object-fit: cover; }
+
+  .info { padding-block: clamp(4rem, 9vw, 8rem); align-items: start; }
+  .facts { grid-column: 1 / span 4; display: grid; border-top: 1px solid var(--line); }
+  .fact { display: grid; grid-template-columns: 8.5rem 1fr; gap: 1rem; padding-block: 1rem; border-bottom: 1px solid var(--line); font-size: var(--fs-sm); }
+  .fact dt { padding-top: 0.2rem; }
+  .intro { grid-column: 6 / -1; }
+  .intro-text { font-size: var(--fs-2xl); line-height: 1.04; letter-spacing: -0.02em; }
+  .intro-sub { margin-top: 2rem; color: var(--stone); }
+  .credits { margin-top: 0.6rem; font-size: 0.78rem; color: var(--stone); }
+
+  .gallery { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter); row-gap: clamp(3rem, 7vw, 7rem); padding-bottom: clamp(5rem, 10vw, 9rem); }
+  .g { margin: 0; }
+  .g-media { display: block; }
+  .g--full { grid-column: 1 / -1; }
+  .g--full .g-media { aspect-ratio: 16 / 9; }
+  .g--inset { grid-column: 3 / span 8; }
+  .g--inset .g-media { aspect-ratio: 3 / 2; }
+  .g--pair { grid-column: span 6; }
+  .g--pair .g-media { aspect-ratio: 3 / 4; }
+  .g--pair:nth-of-type(even) { margin-top: 18%; }
+  .g figcaption { display: flex; gap: 1rem; padding-top: 0.9rem; font-size: 0.8rem; color: var(--stone); }
+
+  .next { display: block; position: relative; height: clamp(420px, 80vh, 820px); color: #fff; overflow: hidden; }
+  .next-media { position: absolute; inset: 0; background: var(--ink); }
+  .next-img { position: absolute; inset: -10% 0; }
+  .next-img :global(img) { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.6); transition: filter 1s var(--ease-out), transform 1.6s var(--ease-out); }
+  .next:hover .next-img :global(img) { filter: brightness(0.75); transform: scale(1.03); }
+  .next-content { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: clamp(2.5rem, 5vw, 4rem); }
+  .next-eyebrow { color: rgb(255 255 255 / 0.7); }
+  .next-title { font-size: var(--fs-3xl); line-height: 0.95; letter-spacing: -0.03em; margin-block: 1rem; }
+  .next-meta { display: flex; align-items: center; gap: 1rem; font-size: var(--fs-sm); }
+
+  .lightbox { width: 100vw; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 0; background: rgb(20 22 24 / 0.97); color: var(--paper); display: none; }
+  .lightbox[open] { display: grid; grid-template-rows: 1fr auto; animation: lbin 0.6s var(--ease-out); }
+  .lightbox::backdrop { background: transparent; }
+  .lightbox img { width: 100%; height: 100%; object-fit: contain; padding: clamp(1rem, 4vw, 4rem); opacity: 0; transition: opacity 0.6s var(--ease-out); min-height: 0; }
+  .lightbox img:global(.is-loaded) { opacity: 1; }
+  .lb-bar { display: flex; align-items: center; gap: 2rem; padding: 1.2rem var(--gutter); border-top: 1px solid rgb(255 255 255 / 0.1); font-size: var(--fs-sm); }
+  .lb-cap { flex: 1; color: var(--stone-2); }
+  .lb-btns { display: flex; gap: 0.6rem; align-items: center; }
+  .lb-btns button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgb(255 255 255 / 0.25); display: grid; place-items: center; }
+  .lb-btns button:hover { background: var(--paper); color: var(--ink); }
+  .lb-btns .lb-close { width: auto; padding-inline: 1.2rem; border-radius: 999px; }
+  .lb-btns :global(.arrow) { width: 16px; height: 16px; }
+  @keyframes lbin { from { opacity: 0; } }
+
+  @media (max-width: 860px) {
+    .facts, .intro { grid-column: 1 / -1; }
+    .intro { order: -1; margin-bottom: 3rem; }
+    .g--inset, .g--pair { grid-column: 1 / -1; }
+    .g--pair:nth-of-type(even) { margin-top: 0; }
+    .fact { grid-template-columns: 7rem 1fr; }
+    .lb-cap { display: none; }
+  }
+</style>

@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import Arrow from '../components/Arrow.astro';
+import { url } from '../lib/site';
+---
+<Base title="Seite nicht gefunden">
+  <section class="wrap nf">
+    <p class="eyebrow" data-reveal>Fehler 404</p>
+    <h1 class="nf-title" data-split>Diese Seite<br /><em>gibt es nicht.</em></h1>
+    <a href={url('/')} class="btn" data-reveal>Zur Startseite <Arrow /></a>
+  </section>
+</Base>
+<style>
+  .nf { min-height: 90vh; display: flex; flex-direction: column; justify-content: center; gap: 2rem; padding-top: var(--header-h); }
+  .nf-title { font-size: var(--fs-3xl); line-height: 0.92; letter-spacing: -0.035em; }
+  .nf-title :global(em) { color: var(--stone); }
+  .nf .btn { align-self: flex-start; }
+</style>
