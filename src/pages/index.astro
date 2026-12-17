@@ -31,7 +31,7 @@ const fields = [
 ] as const;
 const band = imagesFor('kesslerstrasse-boeblingen')[1];
 ---
-<Base overlayHeader>
+<Base>
   <!-- ═════════════ HERO ═════════════ -->
   <section class="hero" data-hero aria-label="Ausgewählte Projekte">
     <div class="hero-media">
@@ -188,19 +188,23 @@ const band = imagesFor('kesslerstrasse-boeblingen')[1];
 
 <style>
   /* HERO */
-  .hero { position: relative; height: 100svh; min-height: 640px; color: #fff; overflow: hidden; background: var(--ink); }
-  .hero-media, .slide { position: absolute; inset: 0; }
+  .hero { position: relative; height: 100svh; min-height: 680px; color: #fff; overflow: hidden; --pp: clamp(0.75rem, 2.2vw, 2rem); }
+  .hero-media { position: absolute; inset: var(--header-h) var(--gutter) var(--pp); overflow: hidden; background: var(--ink); animation: pp-in 2.2s var(--ease-in-out) both; }
+  @keyframes pp-in { from { clip-path: inset(6% 4% 6% 4%); } to { clip-path: inset(0 0 0 0); } }
+  .slide { position: absolute; inset: 0; }
+  .slide :global(img) { filter: saturate(0.82) contrast(1.03) sepia(0.05) !important; }
   .slide { opacity: 0; transition: opacity 1.6s var(--ease-in-out); }
   .slide :global(img) { width: 100%; height: 100%; object-fit: cover; transform: scale(1.12); transition: transform 8s linear; }
   .slide.is-active { opacity: 1; z-index: 1; }
   .slide.is-active :global(img) { transform: scale(1.02); }
   .slide.is-leaving { opacity: 0; z-index: 0; }
-  .hero-shade { position: absolute; inset: 0; z-index: 2; background: linear-gradient(180deg, rgb(15 17 19 / 0.45) 0%, rgb(15 17 19 / 0) 28%, rgb(15 17 19 / 0.1) 50%, rgb(15 17 19 / 0.72) 100%); }
-  .hero-content { position: relative; z-index: 3; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: clamp(1.6rem, 4vw, 3rem); }
-  .hero-eyebrow { color: rgb(255 255 255 / 0.75); margin-bottom: 1.2rem; }
-  .hero-title { font-size: var(--fs-hero); line-height: 0.86; letter-spacing: -0.035em; margin-left: -0.04em; }
+  .hero-shade { position: absolute; inset: 0; z-index: 2; background: linear-gradient(180deg, rgb(15 17 19 / 0.12) 0%, rgb(15 17 19 / 0) 35%, rgb(15 17 19 / 0.12) 55%, rgb(15 17 19 / 0.66) 100%); }
+  .hero-content { position: relative; z-index: 3; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; padding-inline: calc(var(--gutter) + clamp(1.25rem, 3.5vw, 3.5rem)); padding-bottom: calc(var(--pp) + clamp(1.4rem, 3.2vw, 2.8rem)); }
+  .hero-eyebrow { color: rgb(255 255 255 / 0.8); margin-bottom: 1.6rem; }
+  .hero-eyebrow::before { background: rgb(255 255 255 / 0.6); }
+  .hero-title { font-size: clamp(3.2rem, 1rem + 8vw, 10.5rem); line-height: 0.9; letter-spacing: -0.02em; margin-left: -0.04em; }
   .hero-title :global(em) { color: rgb(255 255 255 / 0.82); padding-left: 0.9em; }
-  .hero-foot { margin-top: clamp(2rem, 5vw, 4rem); padding-top: 1.4rem; border-top: 1px solid rgb(255 255 255 / 0.28); display: grid; grid-template-columns: 1fr 1fr auto; gap: 1.5rem; align-items: center; font-size: var(--fs-sm); }
+  .hero-foot { margin-top: clamp(2rem, 4vw, 3.5rem); padding-top: 1.3rem; border-top: 1px solid rgb(255 255 255 / 0.22); font-weight: 350; display: grid; grid-template-columns: 1fr 1fr auto; gap: 1.5rem; align-items: center; font-size: var(--fs-sm); }
   .hero-sub { color: rgb(255 255 255 / 0.8); letter-spacing: 0.02em; }
   .hero-captions { position: relative; height: 2.8em; }
   .caption { position: absolute; inset: 0; display: flex; flex-direction: column; opacity: 0; transform: translateY(0.8rem); transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out); pointer-events: none; }
@@ -211,10 +215,10 @@ const band = imagesFor('kesslerstrasse-boeblingen')[1];
   .hero-count { font-size: 0.75rem; letter-spacing: 0.1em; min-width: 4.5em; }
   .hero-track { width: clamp(60px, 9vw, 140px); height: 1px; background: rgb(255 255 255 / 0.3); overflow: hidden; }
   .hero-bar { display: block; height: 100%; background: #fff; transform-origin: left; transform: scaleX(0); }
-  .hero-ctrl button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgb(255 255 255 / 0.35); display: grid; place-items: center; transition: background 0.4s, color 0.4s; }
+  .hero-ctrl button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgb(255 255 255 / 0.25); display: grid; place-items: center; transition: background 0.4s, color 0.4s; }
   .hero-ctrl button:hover { background: #fff; color: var(--ink); }
   .hero-ctrl :global(.arrow) { width: 16px; height: 16px; }
-  .scroll-hint { position: absolute; z-index: 3; right: var(--gutter); top: 50%; display: flex; flex-direction: column; align-items: center; gap: 0.8rem; font-size: 0.65rem; letter-spacing: 0.24em; text-transform: uppercase; writing-mode: vertical-rl; color: rgb(255 255 255 / 0.7); }
+  .scroll-hint { position: absolute; z-index: 3; right: calc(var(--gutter) + 1.4rem); top: 50%; display: flex; flex-direction: column; align-items: center; gap: 0.8rem; font-size: 0.65rem; letter-spacing: 0.24em; text-transform: uppercase; writing-mode: vertical-rl; color: rgb(255 255 255 / 0.7); }
   .scroll-hint i { width: 1px; height: 60px; background: linear-gradient(rgb(255 255 255 / 0.8), transparent); animation: hint 2.4s var(--ease-in-out) infinite; transform-origin: top; }
   @keyframes hint { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
 
@@ -222,7 +226,7 @@ const band = imagesFor('kesslerstrasse-boeblingen')[1];
   .statement .grid { align-items: start; }
   .st-side { grid-column: 1 / span 3; display: grid; gap: 1rem; }
   .st-num { font-size: clamp(3rem, 6vw, 5.5rem); line-height: 1; color: var(--stone); }
-  .st-text { grid-column: 4 / -1; font-size: var(--fs-2xl); line-height: 1.08; letter-spacing: -0.018em; }
+  .st-text { grid-column: 4 / -1; font-size: clamp(2rem, 1.4rem + 2.6vw, 4rem); line-height: 1.14; letter-spacing: -0.01em; }
   .st-cols { margin-top: clamp(3.5rem, 7vw, 6rem); }
   .st-p { grid-column: span 4; color: var(--ink-2); max-width: 42ch; }
   .st-p:first-child { grid-column: 4 / span 4; }
@@ -232,13 +236,13 @@ const band = imagesFor('kesslerstrasse-boeblingen')[1];
   .facts-list { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   .facts-list li { padding: clamp(1.8rem, 3.5vw, 3rem) 1.4rem; display: grid; gap: 0.6rem; border-left: 1px solid var(--line); }
   .facts-list li:first-child { border-left: 0; padding-left: 0; }
-  .fact-n { font-size: clamp(3rem, 2rem + 4vw, 6.5rem); line-height: 0.9; letter-spacing: -0.03em; }
-  .fact-l { font-size: var(--fs-sm); color: var(--stone); max-width: 18ch; }
+  .fact-n { font-family: var(--serif); font-size: clamp(2.6rem, 1.8rem + 3vw, 5rem); line-height: 0.9; letter-spacing: -0.01em; color: var(--ink-2); }
+  .fact-l { font-size: 0.66rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--stone); max-width: 22ch; line-height: 1.7; }
 
   /* WORK */
   .work-head { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter); align-items: end; margin-bottom: clamp(3.5rem, 8vw, 7rem); }
   .work-head .eyebrow { grid-column: 1 / span 3; align-self: start; padding-top: 1rem; }
-  .work-title { grid-column: 4 / span 6; font-size: var(--fs-3xl); line-height: 0.92; letter-spacing: -0.03em; }
+  .work-title { grid-column: 4 / span 6; font-size: clamp(2.8rem, 1.6rem + 4.6vw, 7rem); line-height: 0.98; letter-spacing: -0.015em; }
   .work-title :global(em), .fields-title :global(em), .band-quote :global(em) { color: var(--stone); }
   .work-head .btn { grid-column: 10 / -1; justify-self: end; }
   .work-grid { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter); row-gap: clamp(4rem, 9vw, 9rem); }
@@ -265,8 +269,9 @@ const band = imagesFor('kesslerstrasse-boeblingen')[1];
   .band-img { position: absolute; inset: -12% 0; }
   .band-img :global(img) { width: 100%; height: 100%; object-fit: cover; filter: grayscale(0.2) brightness(0.72); }
   .band-content { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: center; }
-  .band-eyebrow { color: rgb(255 255 255 / 0.7); margin-bottom: 1.6rem; }
-  .band-quote { font-size: var(--fs-3xl); line-height: 0.95; letter-spacing: -0.03em; }
+  .band-eyebrow { color: rgb(255 255 255 / 0.75); margin-bottom: 1.8rem; }
+  .band-eyebrow::before { background: rgb(255 255 255 / 0.55); }
+  .band-quote { font-size: clamp(2.6rem, 1.5rem + 4.2vw, 6.5rem); line-height: 1; letter-spacing: -0.015em; }
   .band-quote :global(em) { color: rgb(255 255 255 / 0.72) !important; }
   .band-text { margin-top: 2.5rem; max-width: 46ch; color: rgb(255 255 255 / 0.85); margin-left: auto; font-size: var(--fs-lg); }
 
@@ -291,19 +296,19 @@ const band = imagesFor('kesslerstrasse-boeblingen')[1];
   .partner { display: grid; gap: 0.4rem; padding-block: 2rem; border-bottom: 1px solid var(--line); }
   .partner:first-child { padding-top: 0; }
   .p-title { font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--stone); }
-  .p-name { font-size: var(--fs-3xl); line-height: 0.95; letter-spacing: -0.03em; transition: color 0.5s; }
+  .p-name { font-size: clamp(2.6rem, 1.6rem + 4vw, 6.5rem); line-height: 1; letter-spacing: -0.015em; transition: color 0.7s; }
   .partner:hover .p-name { color: var(--stone); }
   .p-role { font-size: var(--fs-sm); color: var(--ink-2); }
   .p-text { margin-top: 3rem; margin-left: calc((100% + var(--gutter)) / 12 * 3); max-width: 52ch; color: var(--ink-2); }
 
   /* JOBS */
   .jobs-teaser { padding-block: clamp(4rem, 9vw, 8rem); }
-  .jobs-card { display: grid; grid-template-columns: 1fr auto; gap: 0.8rem 2rem; align-items: end; padding: clamp(2rem, 5vw, 4rem); border: 1px solid var(--line-strong); border-radius: 4px; transition: background 0.6s var(--ease-out), color 0.6s var(--ease-out); }
-  .jobs-card:hover { background: var(--ink); color: var(--paper); }
+  .jobs-card { display: grid; grid-template-columns: 1fr auto; gap: 0.8rem 2rem; align-items: end; padding: clamp(2rem, 5vw, 4rem); border: 1px solid var(--line-strong); border-radius: 0; transition: border-color 0.8s var(--ease-out); background: rgb(255 255 255 / 0.25); }
+  .jobs-card:hover { border-color: var(--ink); }
   .jobs-card .eyebrow { grid-column: 1 / -1; }
   .jobs-intro { grid-column: 1; color: inherit; opacity: 0.75; }
   .jobs-pos { grid-column: 1; font-size: var(--fs-2xl); line-height: 1; }
-  .jobs-go { grid-column: 2; grid-row: 2 / span 2; width: clamp(64px, 8vw, 110px); aspect-ratio: 1; border-radius: 50%; border: 1px solid currentColor; display: grid; place-items: center; transition: transform 0.8s var(--ease-out); }
+  .jobs-go { grid-column: 2; grid-row: 2 / span 2; width: clamp(56px, 6vw, 84px); aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--line-strong); color: var(--ink); display: grid; place-items: center; transition: transform 0.8s var(--ease-out); }
   .jobs-card:hover .jobs-go { transform: rotate(-45deg); }
   .jobs-go :global(.arrow) { width: 40%; height: 40%; }
 

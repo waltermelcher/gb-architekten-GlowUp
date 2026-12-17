@@ -29,7 +29,7 @@ const { title, eyebrow, sections } = Astro.props;
 
 <style>
   .legal { padding-top: calc(var(--header-h) + clamp(4rem, 10vw, 9rem)); padding-bottom: clamp(5rem, 10vw, 9rem); }
-  .l-title { font-size: var(--fs-3xl); line-height: 0.92; letter-spacing: -0.035em; margin-top: 1.2rem; }
+  .l-title { font-size: var(--fs-3xl); line-height: 0.92; letter-spacing: -0.018em; margin-top: 1.2rem; }
   .l-note { margin-top: 2rem; display: inline-block; font-size: 0.78rem; letter-spacing: 0.04em; padding: 0.55rem 1rem; border: 1px dashed var(--line-strong); border-radius: 999px; color: var(--stone); }
   .l-body { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter); margin-top: clamp(3rem, 7vw, 6rem); padding-top: 2rem; border-top: 1px solid var(--line); }
   .l-toc { grid-column: 1 / span 3; position: sticky; top: calc(var(--header-h) + 1.5rem); align-self: start; font-size: var(--fs-sm); }

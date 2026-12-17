@@ -66,7 +66,7 @@ const isActive = (m: string) => path.includes(m);
     position: absolute;
     inset: 0;
     height: var(--header-h);
-    background: rgb(244 241 236 / 0.78);
+    background: rgb(242 238 231 / 0.82);
     backdrop-filter: blur(14px) saturate(1.2);
     -webkit-backdrop-filter: blur(14px) saturate(1.2);
     border-bottom: 1px solid var(--line);
@@ -86,19 +86,19 @@ const isActive = (m: string) => path.includes(m);
     gap: 2rem;
   }
   .brand { display: flex; align-items: center; gap: 0.95rem; }
-  .brand :global(.brand-mark) { width: 46px; height: auto; transition: transform 0.8s var(--ease-out); }
+  .brand :global(.brand-mark) { width: 40px; height: auto; transition: transform 0.8s var(--ease-out); }
   .brand:hover :global(.brand-mark) { transform: rotate(180deg); }
   .brand-word {
-    font-size: 0.78rem;
-    letter-spacing: 0.32em;
+    font-size: 0.68rem;
+    letter-spacing: 0.4em;
     text-transform: uppercase;
     font-weight: 400;
     white-space: nowrap;
   }
 
-  .nav ul { display: flex; gap: clamp(1.5rem, 3.5vw, 3.5rem); }
-  .nav a { font-size: 0.9rem; letter-spacing: 0.02em; display: inline-flex; align-items: baseline; gap: 0.45rem; padding-bottom: 2px; }
-  .nav-idx { font-size: 0.62rem; opacity: 0.55; }
+  .nav ul { display: flex; gap: clamp(2rem, 4.5vw, 4.5rem); }
+  .nav a { font-size: 0.66rem; font-weight: 450; letter-spacing: 0.28em; text-transform: uppercase; display: inline-flex; align-items: baseline; gap: 0.45rem; padding-bottom: 2px; }
+  .nav-idx { font-size: 0.58rem; letter-spacing: 0.1em; color: var(--brass); opacity: 0.9; }
 
   .menu-btn { display: none; align-items: center; gap: 0.8rem; font-size: 0.8rem; letter-spacing: 0.16em; text-transform: uppercase; position: relative; z-index: 2; }
   .menu-icon { width: 28px; height: 10px; position: relative; }
