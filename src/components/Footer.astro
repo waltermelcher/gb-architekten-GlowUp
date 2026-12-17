@@ -49,10 +49,10 @@ const year = new Date().getFullYear();
 </footer>
 
 <style>
-  .footer { background: #1c1d1f; color: var(--paper); padding-top: clamp(5rem, 10vw, 9rem); position: relative; z-index: 1; }
+  .footer { background: var(--ink); color: var(--paper); padding-top: clamp(5rem, 10vw, 9rem); position: relative; z-index: 1; }
   .footer .eyebrow { color: var(--stone-2); margin-bottom: 1rem; }
   .cta { padding-bottom: clamp(4rem, 9vw, 8rem); border-bottom: 1px solid rgb(255 255 255 / 0.12); }
-  .cta-link { display: inline-flex; flex-wrap: wrap; align-items: flex-end; column-gap: 0.25em; font-size: clamp(2.8rem, 1.6rem + 5vw, 7.5rem); line-height: 1; letter-spacing: -0.015em; }
+  .cta-link { display: inline-flex; flex-wrap: wrap; align-items: flex-end; column-gap: 0.25em; font-size: var(--fs-3xl); line-height: 0.95; letter-spacing: -0.02em; }
   .cta-link .accent { color: var(--stone-2); transition: color 0.6s var(--ease-out); }
   .cta-link:hover .accent { color: var(--paper); }
   .cta-link :global(.cta-arrow) { width: 0.6em; height: 0.6em; margin-left: 0.2em; margin-bottom: 0.12em; transition: transform 0.8s var(--ease-out); }
